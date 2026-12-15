@@ -1,0 +1,120 @@
+<div class="pagina-campanhas">
+  <header class="campanhas-cabecalho">
+    <div>
+      <p class="campanhas-eyebrow">Gestão de iniciativas</p>
+      <h1>Campanhas</h1>
+      <p class="campanhas-descricao">Acompanhe e organize as ações da sua comunidade.</p>
+    </div>
+    <a href="/campanhas/nova" class="btn btn-primary">Nova campanha</a>
+  </header>
+
+  <form method="get" action="/campanhas" class="row g-3 filtro-campanhas">
+    <div class="col-6 col-md-3">
+      <label for="filtro-status" class="form-label">Filtrar por status</label>
+      <select class="form-select" id="filtro-status" name="status">
+        <option value="">Todos os status</option>
+        <option value="PLANEJADA" <%= status === 'PLANEJADA' ? 'selected' : '' %>>Planejada</option>
+        <option value="ATIVA" <%= status === 'ATIVA' ? 'selected' : '' %>>Ativa</option>
+        <option value="ENCERRADA" <%= status === 'ENCERRADA' ? 'selected' : '' %>>Encerrada</option>
+      </select>
+      <div class="form-text">Escolha a situação das campanhas.</div>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="filtro-inicio" class="form-label">Data inicial</label>
+      <input type="date" class="form-control" id="filtro-inicio" name="inicio" value="<%= inicio %>">
+      <div class="form-text">Exibe campanhas que começam nesta data ou depois.</div>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="filtro-fim" class="form-label">Data final</label>
+      <input type="date" class="form-control" id="filtro-fim" name="fim" value="<%= fim %>">
+      <div class="form-text">Exibe campanhas que terminam nesta data ou antes.</div>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label d-none d-md-block" aria-hidden="true">&nbsp;</label>
+      <button type="submit" class="btn btn-outline-primary w-100">Filtrar</button>
+    </div>
+  </form>
+
+  <div class="table-responsive tabela-campanhas">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Título</th>
+          <th>Início</th>
+          <th>Término</th>
+          <th>Status</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!campanhas.length) { %>
+          <tr><td colspan="5" class="text-center text-muted">Nenhuma campanha encontrada.</td></tr>
+        <% } %>
+        <% campanhas.forEach(function (c) { %>
+          <tr>
+            <td><a href="/campanhas/<%= c.id %>" class="titulo-campanha"><%= c.titulo %></a></td>
+            <td><%= formatarData(c.data_inicio) %></td>
+            <td><%= formatarData(c.data_fim) %></td>
+            <td>
+              <span class="status-campanha status-<%= c.status.toLowerCase() %>">
+                <%= rotulosStatus[c.status] || c.status %>
+              </span>
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="/campanhas/<%= c.id %>/editar" class="btn btn-sm btn-outline-secondary">Editar</a>
+              <button type="button" class="btn btn-sm btn-outline-danger"
+                data-bs-toggle="modal" data-bs-target="#confirmarExclusaoCampanha"
+                data-delete-action="/campanhas/<%= c.id %>?_method=DELETE"
+                data-campaign-title="<%= c.titulo %>">Excluir</button>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="confirmarExclusaoCampanha" tabindex="-1"
+  aria-labelledby="confirmarExclusaoCampanhaTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modal-exclusao-campanha">
+      <div class="modal-header">
+        <div class="d-flex align-items-center gap-3">
+          <span class="icone-alerta-exclusao" aria-hidden="true">!</span>
+          <div>
+            <p class="campanhas-eyebrow mb-1">Confirmação necessária</p>
+            <h2 class="modal-title fs-5" id="confirmarExclusaoCampanhaTitulo">Excluir campanha?</h2>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <p>Tem certeza de que deseja excluir <strong id="nomeCampanhaExclusao"></strong>?</p>
+        <p class="aviso-exclusao-campanha mb-0">Esta ação não pode ser desfeita.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <form id="formExcluirCampanha" method="post">
+          <input type="hidden" name="_method" value="DELETE">
+          <button type="submit" class="btn btn-danger">Excluir campanha</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.getElementById('confirmarExclusaoCampanha');
+    const form = document.getElementById('formExcluirCampanha');
+    const nome = document.getElementById('nomeCampanhaExclusao');
+
+    if (!modal || !form || !nome) return;
+
+    modal.addEventListener('show.bs.modal', (event) => {
+      const botao = event.relatedTarget;
+      form.action = botao.dataset.deleteAction;
+      nome.textContent = botao.dataset.campaignTitle;
+    });
+  });
+</script>

@@ -1,0 +1,215 @@
+<%
+  const b = beneficiario;
+  const isAdmin = currentUser && currentUser.perfil === 'ADMINISTRADOR';
+  const fa = formAtendimento || {};
+  const rotuloStatusMatricula = { ATIVA: 'Ativa', CONCLUIDA: 'Concluída', CANCELADA: 'Cancelada' };
+  const corStatusMatricula = { ATIVA: 'text-bg-primary', CONCLUIDA: 'text-bg-success', CANCELADA: 'text-bg-secondary' };
+  const rotuloTipo = { ALIMENTOS: 'Alimentos', ROUPAS: 'Roupas', MOVEIS_UTENSILIOS: 'Móveis e utensílios', OUTROS: 'Outros' };
+%>
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small mb-2">
+    <li class="breadcrumb-item"><a href="/beneficiarios">Beneficiários</a></li>
+    <li class="breadcrumb-item active" aria-current="page"><%= b.nome %></li>
+  </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+  <div class="d-flex align-items-center gap-3">
+    <span class="benef-avatar grande <%= b.ativo ? '' : 'inativo' %>" aria-hidden="true"><%= iniciais(b.nome) %></span>
+    <div>
+      <h1 class="h3 mb-1"><%= b.nome %></h1>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge <%= b.ativo ? 'text-bg-success' : 'text-bg-secondary' %>"><%= b.ativo ? 'Ativo' : 'Inativo' %></span>
+        <span class="text-body-secondary small doc">CPF <%= formatarCpf(b.cpf) %></span>
+        <span class="text-body-secondary small">· Cadastrado em <%= formatarDataBR(b.created_at) %></span>
+      </div>
+    </div>
+  </div>
+  <div class="benef-acoes-topo d-flex flex-wrap gap-2">
+    <a href="/beneficiarios/<%= b.id %>/editar" class="btn btn-outline-primary">Editar dados</a>
+    <% if (isAdmin) { %>
+      <% if (b.ativo) { %>
+        <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#modalInativar">Inativar</button>
+      <% } else { %>
+        <form method="post" action="/beneficiarios/<%= b.id %>/status" class="d-inline">
+          <input type="hidden" name="ativo" value="1">
+          <button type="submit" class="btn btn-outline-success">Reativar</button>
+        </form>
+      <% } %>
+      <form method="post" action="/beneficiarios/<%= b.id %>?_method=DELETE" class="d-inline"
+        data-confirmar="Excluir <%= b.nome %>? O cadastro sai das telas, mas o histórico é preservado.">
+        <input type="hidden" name="_method" value="DELETE">
+        <button type="submit" class="btn btn-outline-danger">Excluir</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<% if (!b.ativo) { %>
+  <div class="alert alert-secondary" role="status">
+    <strong>Cadastro inativo</strong><%= b.inativado_em ? ' desde ' + formatarDataBR(b.inativado_em) : '' %>.
+    <% if (b.motivo_inativacao) { %>Motivo: <%= b.motivo_inativacao %>.<% } %>
+    Novos atendimentos ficam bloqueados até a reativação<%= isAdmin ? '' : ' por um administrador' %>.
+  </div>
+<% } %>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header fw-semibold">Dados pessoais</div>
+      <div class="card-body">
+        <dl class="benef-dados mb-0">
+          <dt>Data de nascimento</dt>
+          <dd><%= b.data_nascimento ? formatarDataBR(b.data_nascimento) + (b.idade !== null ? ' (' + b.idade + ' anos)' : '') : 'Não informada' %></dd>
+          <dt>Telefone</dt><dd><%= b.telefone ? formatarTelefone(b.telefone) : 'Não informado' %></dd>
+          <dt>E-mail</dt><dd class="text-break"><%= b.email || 'Não informado' %></dd>
+          <dt>Endereço</dt><dd class="mb-0"><%= b.endereco || 'Não informado' %></dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header fw-semibold d-flex justify-content-between">
+        <span>Situação socioeconômica</span><span class="badge text-bg-light border">Dado sensível</span>
+      </div>
+      <div class="card-body">
+        <dl class="benef-dados mb-0">
+          <dt>Pessoas na família</dt><dd><%= b.pessoas_familia || 'Não informado' %></dd>
+          <dt>Renda familiar mensal</dt><dd><%= b.renda_familiar !== null ? formatarMoeda(b.renda_familiar) : 'Não informada' %></dd>
+          <dt>Situação social</dt><dd style="white-space: pre-line"><%= b.situacao_social || 'Não informada' %></dd>
+          <% if (b.observacoes) { %><dt>Observações internas</dt><dd class="mb-0" style="white-space: pre-line"><%= b.observacoes %></dd><% } %>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="card mb-3" id="atendimentos">
+      <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span>Histórico de atendimentos</span>
+        <span class="badge text-bg-primary"><%= atendimentos.length %></span>
+      </div>
+      <div class="card-body">
+        <% if (!b.ativo && erroAtendimento) { %>
+          <div class="alert alert-danger py-2" role="alert"><%= erroAtendimento %></div>
+        <% } %>
+        <% if (b.ativo) { %>
+          <form method="post" action="/beneficiarios/<%= b.id %>/atendimentos" class="border rounded p-3 mb-3 bg-body-tertiary" novalidate>
+            <h2 class="h6 mb-3">Registrar novo atendimento</h2>
+            <% if (erroAtendimento) { %><div class="alert alert-danger py-2" role="alert"><%= erroAtendimento %></div><% } %>
+            <div class="row g-2">
+              <div class="col-12 col-md-4">
+                <label for="data_atendimento" class="form-label small">Data e hora</label>
+                <input type="datetime-local" class="form-control" id="data_atendimento" name="data_atendimento"
+                  value="<%= fa.data_atendimento || '' %>" max="<%= agoraInput %>">
+              </div>
+              <div class="col-12 col-md-8">
+                <label for="descricao" class="form-label small d-flex justify-content-between">
+                  <span>Descrição <span class="text-danger">*</span></span><span class="benef-contador" id="cont-desc"></span>
+                </label>
+                <input type="text" class="form-control" id="descricao" name="descricao" value="<%= fa.descricao || '' %>"
+                  maxlength="255" required data-contador="cont-desc" placeholder="Ex.: entrega de cesta básica, orientação social">
+              </div>
+              <div class="col-12">
+                <label for="observacao" class="form-label small">Observações</label>
+                <textarea class="form-control" id="observacao" name="observacao" rows="2" maxlength="2000"><%= fa.observacao || '' %></textarea>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <span class="small text-body-secondary">Registrado por <%= currentUser.nome %>.</span>
+              <button type="submit" class="btn btn-primary">Registrar atendimento</button>
+            </div>
+          </form>
+        <% } %>
+
+        <% if (!atendimentos.length) { %>
+          <div class="benef-vazio">Nenhum atendimento registrado ainda.</div>
+        <% } else { %>
+          <ol class="benef-linha-tempo">
+            <% atendimentos.forEach(function (a) { %>
+              <li class="<%= a.campanha_id ? 'campanha' : '' %>">
+                <div class="d-flex flex-wrap justify-content-between gap-1">
+                  <strong><%= a.descricao || 'Atendimento' %></strong>
+                  <span class="small text-body-secondary"><%= formatarDataHoraBR(a.data_atendimento) %></span>
+                </div>
+                <% if (a.observacao) { %><div class="small" style="white-space: pre-line"><%= a.observacao %></div><% } %>
+                <div class="small text-body-secondary">
+                  <% if (a.campanha_titulo) { %><span class="badge text-bg-warning me-1">Campanha</span><%= a.campanha_titulo %> · <% } %>
+                  Registrado por <%= a.usuario_nome || 'usuário removido' %>
+                </div>
+              </li>
+            <% }) %>
+          </ol>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span>Doações recebidas</span><span class="badge text-bg-secondary"><%= distribuicoes.length %></span>
+      </div>
+      <% if (!distribuicoes.length) { %>
+        <div class="card-body benef-vazio">Nenhuma doação distribuída a este beneficiário.</div>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead class="table-light"><tr><th>Data</th><th>Item</th><th class="text-end">Qtd.</th><th class="d-none d-md-table-cell">Campanha</th></tr></thead>
+            <tbody>
+              <% distribuicoes.forEach(function (d) { %>
+                <tr>
+                  <td class="text-nowrap"><%= formatarDataBR(d.data_distribuicao) %></td>
+                  <td><%= d.item_nome || rotuloTipo[d.tipo_doacao] || d.tipo_doacao %><% if (d.descricao) { %><div class="small text-body-secondary"><%= d.descricao %></div><% } %></td>
+                  <td class="text-end text-nowrap"><%= Number(d.quantidade).toLocaleString('pt-BR') %> <%= d.item_unidade || '' %></td>
+                  <td class="d-none d-md-table-cell"><%= d.campanha_titulo || '—' %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span>Cursos e oficinas</span><span class="badge text-bg-secondary"><%= matriculas.length %></span>
+      </div>
+      <% if (!matriculas.length) { %>
+        <div class="card-body benef-vazio">Sem matrículas em cursos.</div>
+      <% } else { %>
+        <ul class="list-group list-group-flush">
+          <% matriculas.forEach(function (m) { %>
+            <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-1">
+              <div>
+                <a href="/cursos/turmas/<%= m.turma_id %>" class="fw-semibold text-decoration-none"><%= m.curso_nome %></a>
+                <div class="small text-body-secondary"><%= m.periodo %> · <%= m.horario %> · matrícula em <%= formatarDataBR(m.data_matricula) %> · <%= m.quantidade_faltas %> falta(s)</div>
+              </div>
+              <span class="badge <%= corStatusMatricula[m.status] || 'text-bg-light' %>"><%= rotuloStatusMatricula[m.status] || m.status %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<% if (isAdmin && b.ativo) { %>
+<div class="modal fade" id="modalInativar" tabindex="-1" aria-labelledby="modalInativarTitulo" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="post" action="/beneficiarios/<%= b.id %>/status" class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modalInativarTitulo">Inativar <%= b.nome %></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="ativo" value="0">
+        <p class="small text-body-secondary">O cadastro e o histórico continuam disponíveis, mas novos atendimentos, doações e matrículas ficam bloqueados.</p>
+        <label for="motivo" class="form-label">Motivo <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" id="motivo" name="motivo" maxlength="255" required placeholder="Ex.: mudou de cidade">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-warning">Inativar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<% } %>

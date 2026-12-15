@@ -1,0 +1,57 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Doações recebidas</h1>
+  <div class="d-flex gap-2">
+    <a href="/doacoes/distribuicoes" class="btn btn-outline-primary">Distribuições</a>
+    <a href="/doacoes/nova" class="btn btn-primary">Registrar doação</a>
+  </div>
+</div>
+
+<form method="get" action="/doacoes" class="row g-2 mb-3">
+  <div class="col-12 col-md-3">
+    <select class="form-select" name="tipo">
+      <option value="">Todos os tipos</option>
+      <% tipos.forEach(function (t) { %>
+        <option value="<%= t.valor %>" <%= tipo === t.valor ? 'selected' : '' %>><%= t.rotulo %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="col-6 col-md-3">
+    <input type="date" class="form-control" name="inicio" value="<%= inicio %>">
+  </div>
+  <div class="col-6 col-md-3">
+    <input type="date" class="form-control" name="fim" value="<%= fim %>">
+  </div>
+  <div class="col-12 col-md-3">
+    <button type="submit" class="btn btn-outline-primary w-100">Filtrar</button>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Item</th>
+        <th>Tipo</th>
+        <th>Doador</th>
+        <th class="text-end">Quantidade</th>
+        <th>Descrição</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (!doacoes.length) { %>
+        <tr><td colspan="6" class="text-center text-muted">Nenhuma doação encontrada.</td></tr>
+      <% } %>
+      <% doacoes.forEach(function (d) { %>
+        <tr>
+          <td><%= d.data_doacao %></td>
+          <td><%= d.item_nome || '—' %></td>
+          <td><%= d.tipo_doacao %></td>
+          <td><a href="/doadores/<%= d.doador_id %>" class="text-decoration-none"><%= d.doador_nome %></a></td>
+          <td class="text-end"><%= d.quantidade %></td>
+          <td><%= d.descricao || '—' %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

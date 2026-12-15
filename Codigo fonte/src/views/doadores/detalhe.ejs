@@ -1,0 +1,90 @@
+<%
+  const d = doador;
+  const isAdmin = currentUser && currentUser.perfil === 'ADMINISTRADOR';
+  const pf = d.tipo_doador === 'PF';
+  const documento = pf ? formatarCpf(d.documento)
+    : String(d.documento || '').replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+  const qtd = (n) => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+%>
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small mb-2">
+    <li class="breadcrumb-item"><a href="/doadores">Doadores</a></li>
+    <li class="breadcrumb-item active" aria-current="page"><%= d.nome %></li>
+  </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1"><%= d.nome %></h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 small text-body-secondary">
+      <span class="badge text-bg-light border"><%= pf ? 'Pessoa física' : 'Pessoa jurídica' %></span>
+      <span><%= pf ? 'CPF' : 'CNPJ' %> <%= documento %></span>
+      <% if (d.telefone) { %><span>· <%= d.telefone %></span><% } %>
+    </div>
+    <% if (d.endereco) { %><div class="small text-body-secondary mt-1"><%= d.endereco %></div><% } %>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/doacoes/nova" class="btn btn-primary">Registrar doação</a>
+    <% if (isAdmin) { %><a href="/doadores/<%= d.id %>/editar" class="btn btn-outline-secondary">Editar</a><% } %>
+  </div>
+</div>
+
+<div class="row g-2 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="border rounded p-3 h-100">
+      <div class="h4 mb-0"><%= totalDoacoes %></div>
+      <div class="small text-body-secondary"><%= totalDoacoes === 1 ? 'Doação registrada' : 'Doações registradas' %></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="border rounded p-3 h-100">
+      <div class="h4 mb-0"><%= ultimaDoacao ? formatarDataBR(ultimaDoacao) : '—' %></div>
+      <div class="small text-body-secondary">Última doação</div>
+    </div>
+  </div>
+  <% resumo.forEach(function (r) { %>
+    <div class="col-6 col-md-3">
+      <div class="border rounded p-3 h-100">
+        <div class="h4 mb-0"><%= qtd(r.quantidade_total) %></div>
+        <div class="small text-body-secondary"><%= rotulosTipos[r.tipo_doacao] || r.tipo_doacao %> · <%= r.total_doacoes %> <%= r.total_doacoes === 1 ? 'doação' : 'doações' %></div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="card">
+  <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+    <span>Histórico de doações</span>
+    <span class="badge text-bg-primary"><%= totalDoacoes %></span>
+  </div>
+  <% if (!doacoes.length) { %>
+    <div class="card-body text-center text-body-secondary py-4">
+      Nenhuma doação registrada para este doador.
+    </div>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-sm table-striped align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">Data</th>
+            <th>Item</th>
+            <th>Tipo</th>
+            <th class="text-end pe-3 pe-md-2">Quantidade</th>
+            <th class="d-none d-md-table-cell pe-3">Registrado por</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% doacoes.forEach(function (x) { %>
+            <tr>
+              <td class="text-nowrap ps-3"><%= formatarDataBR(x.data_doacao) %></td>
+              <td><%= x.item_nome || '—' %><% if (x.descricao) { %><div class="small text-body-secondary"><%= x.descricao %></div><% } %></td>
+              <td><%= rotulosTipos[x.tipo_doacao] || x.tipo_doacao %></td>
+              <td class="text-end text-nowrap pe-3 pe-md-2"><%= qtd(x.quantidade) %> <%= x.item_unidade || '' %></td>
+              <td class="d-none d-md-table-cell pe-3"><%= x.usuario_nome || '—' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

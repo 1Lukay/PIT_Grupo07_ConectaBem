@@ -1,0 +1,150 @@
+<%
+  const isAdmin = currentUser && currentUser.perfil === 'ADMINISTRADOR';
+  const f = filtros;
+  function urlPagina(p) {
+    const params = new URLSearchParams();
+    if (f.q) params.set('q', f.q);
+    if (f.status) params.set('status', f.status);
+    if (f.ordem && f.ordem !== 'nome') params.set('ordem', f.ordem);
+    if (p > 1) params.set('pagina', p);
+    const s = params.toString();
+    return '/beneficiarios' + (s ? '?' + s : '');
+  }
+  const filtrando = Boolean(f.q || f.status);
+%>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-0">Beneficiários</h1>
+    <p class="text-body-secondary mb-0 small">Pessoas atendidas pela instituição e seu histórico de atendimentos.</p>
+  </div>
+  <div class="benef-acoes-topo d-flex gap-2">
+    <a href="/beneficiarios/relatorio" class="btn btn-outline-primary">Relatório</a>
+    <a href="/beneficiarios/novo" class="btn btn-primary">+ Novo beneficiário</a>
+  </div>
+</div>
+
+<div class="row g-2 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="benef-indicador"><div class="valor"><%= totais.total %></div><div class="rotulo">Cadastrados</div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="benef-indicador ativos"><div class="valor"><%= totais.ativos %></div><div class="rotulo">Ativos</div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="benef-indicador inativos"><div class="valor"><%= totais.inativos %></div><div class="rotulo">Inativos</div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="benef-indicador mes"><div class="valor"><%= totais.atendimentosMes %></div><div class="rotulo">Atendimentos neste mês</div></div>
+  </div>
+</div>
+
+<form method="get" action="/beneficiarios" class="card card-body mb-3" role="search">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-5">
+      <label for="q" class="form-label small mb-1">Buscar</label>
+      <input type="search" class="form-control" id="q" name="q" value="<%= f.q %>" maxlength="100"
+        placeholder="Nome ou CPF (com ou sem pontuação)">
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="status" class="form-label small mb-1">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">Todos</option>
+        <option value="ativo" <%= f.status === 'ativo' ? 'selected' : '' %>>Ativos</option>
+        <option value="inativo" <%= f.status === 'inativo' ? 'selected' : '' %>>Inativos</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="ordem" class="form-label small mb-1">Ordenar por</label>
+      <select class="form-select" id="ordem" name="ordem">
+        <option value="nome" <%= f.ordem === 'nome' ? 'selected' : '' %>>Nome (A–Z)</option>
+        <option value="recentes" <%= f.ordem === 'recentes' ? 'selected' : '' %>>Cadastro mais recente</option>
+        <option value="atendimento" <%= f.ordem === 'atendimento' ? 'selected' : '' %>>Último atendimento</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary flex-grow-1">Filtrar</button>
+      <% if (filtrando) { %><a href="/beneficiarios" class="btn btn-outline-secondary" title="Limpar filtros">Limpar</a><% } %>
+    </div>
+  </div>
+</form>
+
+<p class="text-body-secondary small mb-2">
+  <%= total %> <%= total === 1 ? 'beneficiário encontrado' : 'beneficiários encontrados' %><%= filtrando ? ' com os filtros aplicados' : '' %>.
+</p>
+
+<% if (!beneficiarios.length) { %>
+  <div class="card"><div class="benef-vazio">
+    <% if (filtrando) { %>
+      <p class="mb-2">Nenhum beneficiário encontrado.</p>
+      <a href="/beneficiarios" class="btn btn-sm btn-outline-secondary">Limpar filtros</a>
+    <% } else { %>
+      <p class="mb-2">Nenhum beneficiário encontrado. Comece cadastrando a primeira pessoa atendida.</p>
+      <a href="/beneficiarios/novo" class="btn btn-sm btn-primary">Cadastrar beneficiário</a>
+    <% } %>
+  </div></div>
+<% } else { %>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover benef-tabela mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Beneficiário</th>
+          <th scope="col">CPF</th>
+          <th scope="col" class="d-none d-md-table-cell">Telefone</th>
+          <th scope="col" class="d-none d-lg-table-cell">Último atendimento</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% beneficiarios.forEach(function (b) { %>
+          <tr data-href="/beneficiarios/<%= b.id %>">
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="benef-avatar <%= b.ativo ? '' : 'inativo' %>" aria-hidden="true"><%= iniciais(b.nome) %></span>
+                <div>
+                  <a href="/beneficiarios/<%= b.id %>" class="fw-semibold text-decoration-none"><%= b.nome %></a>
+                  <div class="benef-contador"><%= b.idade !== null ? b.idade + ' anos' : 'Idade não informada' %> · <%= b.total_atendimentos %> <%= Number(b.total_atendimentos) === 1 ? 'atendimento' : 'atendimentos' %></div>
+                </div>
+              </div>
+            </td>
+            <td class="doc"><%= formatarCpf(b.cpf) %></td>
+            <td class="d-none d-md-table-cell doc"><%= formatarTelefone(b.telefone) %></td>
+            <td class="d-none d-lg-table-cell"><%= b.ultimo_atendimento ? formatarDataBR(b.ultimo_atendimento) : '—' %></td>
+            <td><span class="badge <%= b.ativo ? 'text-bg-success' : 'text-bg-secondary' %>"><%= b.ativo ? 'Ativo' : 'Inativo' %></span></td>
+            <td class="text-end text-nowrap">
+              <a href="/beneficiarios/<%= b.id %>" class="btn btn-sm btn-outline-primary">Ver</a>
+              <a href="/beneficiarios/<%= b.id %>/editar" class="btn btn-sm btn-outline-secondary">Editar</a>
+              <% if (isAdmin) { %>
+                <form method="post" action="/beneficiarios/<%= b.id %>?_method=DELETE" class="d-inline"
+                  data-confirmar="Excluir <%= b.nome %>? O cadastro sai das telas, mas o histórico é preservado.">
+                  <input type="hidden" name="_method" value="DELETE">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<% if (paginacao.totalPaginas > 1) { %>
+  <nav class="mt-3" aria-label="Paginação de beneficiários">
+    <ul class="pagination justify-content-center flex-wrap">
+      <li class="page-item <%= paginacao.pagina <= 1 ? 'disabled' : '' %>">
+        <a class="page-link" href="<%= urlPagina(paginacao.pagina - 1) %>">Anterior</a>
+      </li>
+      <% for (let p = Math.max(1, paginacao.pagina - 2); p <= Math.min(paginacao.totalPaginas, paginacao.pagina + 2); p++) { %>
+        <li class="page-item <%= p === paginacao.pagina ? 'active' : '' %>">
+          <a class="page-link" href="<%= urlPagina(p) %>" <%- p === paginacao.pagina ? 'aria-current="page"' : '' %>><%= p %></a>
+        </li>
+      <% } %>
+      <li class="page-item <%= paginacao.pagina >= paginacao.totalPaginas ? 'disabled' : '' %>">
+        <a class="page-link" href="<%= urlPagina(paginacao.pagina + 1) %>">Próxima</a>
+      </li>
+    </ul>
+  </nav>
+<% } %>
+<% } %>

@@ -1,0 +1,160 @@
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Usuários</h1>
+  <a href="/usuarios/novo" class="btn btn-primary">Novo usuário</a>
+</div>
+
+<!-- Ajuda online -->
+<div class="alert alert-info mb-4">
+  <details>
+    <summary class="fw-bold" style="cursor: pointer;">
+      Ajuda: como utilizar o gerenciamento de usuários?
+    </summary>
+
+    <div class="mt-3">
+      <h6>1. Cadastrar usuário</h6>
+      <p>
+        Clique em "Novo usuário", preencha nome, e-mail, senha e perfil.
+        Depois clique em "Salvar".
+      </p>
+
+      <h6>2. Buscar usuário</h6>
+      <p>
+        Digite o nome ou e-mail no campo de pesquisa e clique em "Buscar".
+        Para visualizar todos novamente, limpe o campo e pesquise.
+      </p>
+
+      <h6>3. Editar usuário</h6>
+      <p>
+        Clique em "Editar" ao lado do usuário desejado.
+        Altere as informações necessárias e clique em "Salvar".
+        Para manter a senha atual, deixe o campo de nova senha em branco.
+      </p>
+
+      <h6>4. Desativar ou reativar usuário</h6>
+      <p>
+        Clique em "Desativar" para impedir o acesso de um usuário ativo.
+        Para usuários desativados, utilize "Reativar" quando necessário.
+        A desativação preserva o cadastro.
+      </p>
+
+      <h6>5. Excluir usuário</h6>
+      <p>
+        Clique em "Excluir" e confirme a operação.
+        Atenção: a exclusão remove o cadastro e pode ser irreversível.
+      </p>
+
+      <h6>6. Perfis de acesso</h6>
+      <p class="mb-0">
+        Administrador: possui acesso às funcionalidades administrativas.
+        Colaborador: utiliza as funcionalidades permitidas ao seu perfil.
+      </p>
+    </div>
+  </details>
+</div>
+
+<form method="get" action="/usuarios" class="row g-2 mb-3">
+  <div class="col-12 col-md-6">
+    <input
+      type="text"
+      class="form-control"
+      name="q"
+      value="<%= q || '' %>"
+      placeholder="Buscar por nome ou e-mail"
+    >
+  </div>
+
+  <div class="col-6 col-md-3">
+    <button type="submit" class="btn btn-outline-primary w-100">
+      Buscar
+    </button>
+  </div>
+</form>
+
+<% const total = usuarios.length; %>
+
+<% if (q) { %>
+  <p class="text-muted small mb-3">
+    <%= total %> usuário(s) encontrado(s) para "<%= q %>"
+  </p>
+<% } %>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>E-mail</th>
+        <th>Perfil</th>
+        <th>Status</th>
+        <th class="text-end">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% if (!usuarios.length) { %>
+        <tr>
+          <td colspan="5" class="text-center text-muted">
+            Nenhum usuário encontrado.
+          </td>
+        </tr>
+      <% } %>
+
+      <% usuarios.forEach(function (u) { %>
+        <tr>
+          <td><%= u.nome %></td>
+          <td><%= u.email %></td>
+
+          <td>
+            <span class="badge <%= u.perfil === 'ADMINISTRADOR' ? 'bg-primary' : 'bg-secondary' %>">
+              <%= u.perfil === 'ADMINISTRADOR' ? 'Administrador' : 'Colaborador' %>
+            </span>
+          </td>
+
+          <td>
+            <span class="badge <%= u.status === 'ATIVO' ? 'bg-success' : u.status === 'PENDENTE' ? 'bg-warning text-dark' : 'bg-secondary' %>">
+              <%= u.status %>
+            </span>
+          </td>
+
+          <td class="text-end text-nowrap">
+            <a
+              href="/usuarios/<%= u.id %>/editar"
+              class="btn btn-sm btn-outline-secondary"
+            >
+              Editar
+            </a>
+
+            <form
+              method="post"
+              action="/usuarios/<%= u.id %>/ativo"
+              class="d-inline"
+            >
+              <button
+                type="submit"
+                name="ativo"
+                value="<%= u.ativo ? '0' : '1' %>"
+                class="btn btn-sm btn-outline-secondary"
+              >
+                <%= u.ativo ? 'Desativar' : 'Reativar' %>
+              </button>
+            </form>
+
+            <form
+              method="post"
+              action="/usuarios/<%= u.id %>?_method=DELETE"
+              class="d-inline"
+              onsubmit="return confirm('Excluir este usuário?')"
+            >
+              <input type="hidden" name="_method" value="DELETE">
+
+              <button type="submit" class="btn btn-sm btn-outline-danger">
+                Excluir
+              </button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

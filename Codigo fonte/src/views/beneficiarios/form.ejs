@@ -1,0 +1,109 @@
+<%
+  const editando = beneficiario !== null && beneficiario.id;
+  const v = form || {};
+  const action = editando ? '/beneficiarios/' + beneficiario.id : '/beneficiarios';
+  const method = editando ? 'PUT' : 'POST';
+  const voltar = editando ? '/beneficiarios/' + beneficiario.id : '/beneficiarios';
+  const valor = (campo) => (v[campo] === null || v[campo] === undefined ? '' : v[campo]);
+  const dataNasc = v.data_nascimento ? (v.data_nascimento instanceof Date ? formatarDataBR(v.data_nascimento).split('/').reverse().join('-') : String(v.data_nascimento).slice(0, 10)) : '';
+  const cpfExibicao = v.cpf && /^\d{11}$/.test(String(v.cpf)) ? formatarCpf(v.cpf) : valor('cpf');
+  const telExibicao = v.telefone && /^\d{10,11}$/.test(String(v.telefone)) ? formatarTelefone(v.telefone) : valor('telefone');
+  const renda = v.renda_familiar !== null && v.renda_familiar !== undefined && v.renda_familiar !== '' ? String(v.renda_familiar).replace('.', ',') : '';
+%>
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9 col-xl-8">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb small mb-2">
+        <li class="breadcrumb-item"><a href="/beneficiarios">Beneficiários</a></li>
+        <% if (editando) { %><li class="breadcrumb-item"><a href="<%= voltar %>"><%= v.nome || 'Beneficiário' %></a></li><% } %>
+        <li class="breadcrumb-item active" aria-current="page"><%= editando ? 'Editar' : 'Novo' %></li>
+      </ol>
+    </nav>
+    <h1 class="h3 mb-3"><%= editando ? 'Editar beneficiário' : 'Novo beneficiário' %></h1>
+
+    <% if (typeof erro !== 'undefined' && erro) { %>
+      <div class="alert alert-danger" role="alert"><%= erro %></div>
+    <% } %>
+
+    <form method="post" action="<%= action %>" novalidate>
+      <input type="hidden" name="_method" value="<%= method %>">
+
+      <div class="card mb-3">
+        <div class="card-header fw-semibold">Dados pessoais</div>
+        <div class="card-body row g-3">
+          <div class="col-12 col-md-8">
+            <label for="nome" class="form-label">Nome completo <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="nome" name="nome" value="<%= valor('nome') %>" maxlength="255" required autocomplete="off">
+          </div>
+          <div class="col-12 col-md-4">
+            <label for="cpf" class="form-label">CPF <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="cpf" name="cpf" value="<%= cpfExibicao %>" placeholder="000.000.000-00"
+              inputmode="numeric" maxlength="14" required data-mascara="cpf" aria-describedby="cpf-feedback">
+            <div class="invalid-feedback" id="cpf-feedback"></div>
+          </div>
+          <div class="col-12 col-md-4">
+            <label for="data_nascimento" class="form-label">Data de nascimento</label>
+            <input type="date" class="form-control" id="data_nascimento" name="data_nascimento" value="<%= dataNasc %>" max="<%= hoje %>">
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header fw-semibold">Contato e endereço</div>
+        <div class="card-body row g-3">
+          <div class="col-12 col-md-4">
+            <label for="telefone" class="form-label">Telefone</label>
+            <input type="tel" class="form-control" id="telefone" name="telefone" value="<%= telExibicao %>" placeholder="(18) 99999-0000"
+              inputmode="numeric" maxlength="15" data-mascara="telefone">
+          </div>
+          <div class="col-12 col-md-8">
+            <label for="email" class="form-label">E-mail</label>
+            <input type="email" class="form-control" id="email" name="email" value="<%= valor('email') %>" maxlength="255" placeholder="opcional">
+          </div>
+          <div class="col-12">
+            <label for="endereco" class="form-label">Endereço</label>
+            <input type="text" class="form-control" id="endereco" name="endereco" value="<%= valor('endereco') %>" maxlength="255"
+              placeholder="Rua, número, bairro, cidade">
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+          <span>Situação socioeconômica</span>
+          <span class="badge text-bg-light border" title="Dado pessoal sensível (LGPD)">Dado sensível</span>
+        </div>
+        <div class="card-body row g-3">
+          <div class="col-6 col-md-4">
+            <label for="pessoas_familia" class="form-label">Pessoas na família</label>
+            <input type="number" class="form-control" id="pessoas_familia" name="pessoas_familia" value="<%= valor('pessoas_familia') %>" min="1" max="30" step="1">
+          </div>
+          <div class="col-6 col-md-4">
+            <label for="renda_familiar" class="form-label">Renda familiar mensal (R$)</label>
+            <input type="text" class="form-control" id="renda_familiar" name="renda_familiar" value="<%= renda %>" inputmode="decimal" placeholder="0,00">
+          </div>
+          <div class="col-12">
+            <label for="situacao_social" class="form-label d-flex justify-content-between">
+              <span>Situação social</span><span class="benef-contador" id="cont-situacao"></span>
+            </label>
+            <textarea class="form-control" id="situacao_social" name="situacao_social" rows="3" maxlength="2000" data-contador="cont-situacao"
+              placeholder="Ex.: desemprego, moradia, programas sociais, necessidades da família"><%= valor('situacao_social') %></textarea>
+          </div>
+          <div class="col-12">
+            <label for="observacoes" class="form-label d-flex justify-content-between">
+              <span>Observações internas</span><span class="benef-contador" id="cont-obs"></span>
+            </label>
+            <textarea class="form-control" id="observacoes" name="observacoes" rows="2" maxlength="2000" data-contador="cont-obs"><%= valor('observacoes') %></textarea>
+          </div>
+        </div>
+      </div>
+
+      <p class="small text-body-secondary"><span class="text-danger">*</span> Campos obrigatórios. Os dados são usados apenas para o atendimento da instituição (LGPD).</p>
+
+      <div class="d-flex gap-2 mb-4">
+        <button type="submit" class="btn btn-primary"><%= editando ? 'Salvar alterações' : 'Cadastrar beneficiário' %></button>
+        <a href="<%= voltar %>" class="btn btn-outline-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>

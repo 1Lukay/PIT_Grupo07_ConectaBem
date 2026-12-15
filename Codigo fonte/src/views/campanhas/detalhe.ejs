@@ -1,0 +1,111 @@
+<div class="pagina-campanhas">
+  <header class="campanhas-cabecalho">
+    <div>
+      <p class="campanhas-eyebrow">Detalhes da campanha</p>
+      <h1><%= campanha.titulo %></h1>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="/campanhas" class="btn btn-outline-secondary">Voltar</a>
+      <a href="/campanhas/<%= campanha.id %>/editar" class="btn btn-outline-secondary">Editar</a>
+    </div>
+  </header>
+
+  <div class="row g-3 mb-4 campanha-resumo">
+    <div class="col-12 col-md-4">
+      <div class="campanha-dado">
+        <span>Início</span>
+        <strong><%= formatarData(campanha.data_inicio) %></strong>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="campanha-dado">
+        <span>Término</span>
+        <strong><%= formatarData(campanha.data_fim) %></strong>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="campanha-dado">
+        <span>Status</span>
+        <strong><span class="status-campanha status-<%= campanha.status.toLowerCase() %>"><%= rotulosStatus[campanha.status] || campanha.status %></span></strong>
+      </div>
+    </div>
+  </div>
+
+  <% if (campanha.descricao) { %>
+    <div class="campanha-descricao-detalhe mb-4">
+      <strong>Sobre a campanha</strong>
+      <p><%= campanha.descricao %></p>
+    </div>
+  <% } %>
+
+  <div class="d-flex flex-wrap gap-2 mb-4 campanha-acoes">
+    <a href="/campanhas/<%= campanha.id %>/voluntarios" class="btn btn-primary">Associar voluntários</a>
+    <a href="/campanhas/<%= campanha.id %>/resultados" class="btn btn-primary">Registrar resultados</a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-6">
+      <h2 class="h5">Voluntários associados</h2>
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr><th>Nome</th><th>Habilidades</th></tr>
+          </thead>
+          <tbody>
+            <% if (!voluntarios.length) { %>
+              <tr><td colspan="2" class="text-center text-muted">Nenhum voluntário associado.</td></tr>
+            <% } %>
+            <% voluntarios.forEach(function (v) { %>
+              <tr><td><%= v.nome %></td><td><%= v.especialidade || '—' %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <h2 class="h5">Beneficiários atendidos</h2>
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr><th>Beneficiário</th><th>Data</th><th>Descrição</th></tr>
+          </thead>
+          <tbody>
+            <% if (!atendimentos.length) { %>
+              <tr><td colspan="3" class="text-center text-muted">Nenhum beneficiário atendido.</td></tr>
+            <% } %>
+            <% atendimentos.forEach(function (a) { %>
+              <tr>
+                <td><%= a.beneficiario_nome %></td>
+                <td><%= formatarData(a.data_atendimento) %></td>
+                <td><%= a.descricao || '—' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="h5">Doações distribuídas</h2>
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr><th>Beneficiário</th><th>Item</th><th>Tipo</th><th class="text-end">Quantidade</th></tr>
+          </thead>
+          <tbody>
+            <% if (!distribuicoes.length) { %>
+              <tr><td colspan="4" class="text-center text-muted">Nenhuma doação distribuída.</td></tr>
+            <% } %>
+            <% distribuicoes.forEach(function (di) { %>
+              <tr>
+                <td><%= di.beneficiario_nome %></td>
+                <td><%= di.item_nome || '—' %></td>
+                <td><%= rotulosTipos[di.tipo_doacao] || di.tipo_doacao %></td>
+                <td class="text-end"><%= di.quantidade %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

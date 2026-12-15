@@ -1,0 +1,63 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-sm-8 col-md-6 col-lg-4">
+    <div class="card mt-4 shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3 text-center">Quero ser voluntário(a)</h1>
+
+        <% if (typeof erro !== 'undefined' && erro) { %>
+          <div class="alert alert-danger"><%= erro %></div>
+        <% } %>
+
+        <form method="post" action="/cadastro" novalidate>
+          <div class="mb-3">
+            <label for="nome" class="form-label">Nome completo</label>
+            <input type="text" class="form-control" id="nome" name="nome" value="<%= form?.nome || '' %>" required autofocus>
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label">E-mail</label>
+            <input type="email" class="form-control" id="email" name="email" value="<%= form?.email || '' %>" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="cpf" class="form-label">CPF</label>
+            <input type="text" class="form-control" id="cpf" name="cpf" value="<%= form?.cpf || '' %>" required maxlength="14" placeholder="000.000.000-00">
+            <div class="form-text">Apenas números ou com pontuação (ex: 000.000.000-00).</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="telefone" class="form-label">Telefone</label>
+            <input type="tel" class="form-control" id="telefone" name="telefone" value="<%= form?.telefone || '' %>" placeholder="(00) 00000-0000">
+          </div>
+
+          <div class="mb-3">
+            <label for="especialidade" class="form-label">Habilidades / Especialidade</label>
+            <input type="text" class="form-control" id="especialidade" name="especialidade" value="<%= form?.especialidade || '' %>" placeholder="Ex: enfermagem, logística, culinária...">
+          </div>
+
+          <div class="mb-3">
+            <label for="disponibilidade" class="form-label">Disponibilidade</label>
+            <input type="text" class="form-control" id="disponibilidade" name="disponibilidade" value="<%= form?.disponibilidade || '' %>" placeholder="Ex: finais de semana, noite, feriados...">
+          </div>
+
+          <div class="mb-3">
+            <label for="senha" class="form-label">Senha</label>
+            <input type="password" class="form-control" id="senha" name="senha" required autocomplete="new-password">
+            <div class="form-text">Mínimo de 8 caracteres, com letras e números.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="senha_confirmacao" class="form-label">Confirmar senha</label>
+            <input type="password" class="form-control" id="senha_confirmacao" name="senha_confirmacao" required autocomplete="new-password">
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100">Enviar cadastro</button>
+        </form>
+
+        <p class="text-center small mt-3 mb-0">
+          <a href="/login">Já tem cadastro? Entrar</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

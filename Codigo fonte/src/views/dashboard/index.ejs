@@ -1,0 +1,243 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Painel de controle</h1>
+  <span class="text-muted small">Bem-vindo(a), <%= currentUser.nome %>.</span>
+</div>
+
+<% if (vazio) { %>
+  <div class="alert alert-info" role="alert">
+    Ainda não há dados cadastrados. Os indicadores aparecem zerados — comece pelo
+    cadastro de beneficiários e doações para vê-los atualizar.
+  </div>
+<% } %>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-bg-primary h-100">
+      <div class="card-body">
+        <div class="small text-uppercase">Beneficiários ativos</div>
+        <div class="display-6 fw-bold"><%= beneficiariosAtivos %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-bg-success h-100">
+      <div class="card-body">
+        <div class="small text-uppercase">Doações no mês</div>
+        <div class="display-6 fw-bold"><%= doacoesMes %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-bg-info h-100">
+      <div class="card-body">
+        <div class="small text-uppercase">Voluntários ativos</div>
+        <div class="display-6 fw-bold"><%= voluntariosAtivos %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="/estoque" class="text-decoration-none">
+      <div class="card h-100 <%= estoqueAbaixoMinimo.length ? 'text-bg-danger' : 'text-bg-secondary' %>">
+        <div class="card-body">
+          <div class="small text-uppercase">Estoque abaixo do mínimo</div>
+          <div class="display-6 fw-bold"><%= estoqueAbaixoMinimo.length %></div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <% if (mostrarCadastrosPendentes) { %>
+  <div class="col-6 col-md-3">
+    <a href="/voluntarios?status=PENDENTE" class="text-decoration-none">
+      <div class="card text-bg-warning h-100">
+        <div class="card-body">
+          <div class="small text-uppercase">Cadastros pendentes</div>
+          <div class="display-6 fw-bold"><%= cadastrosPendentes %></div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <% } %>
+</div>
+
+<% if (estoqueAbaixoMinimo.length) { %>
+  <div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+    <strong>Atenção:</strong>
+    <span>
+      estoque abaixo do mínimo em:
+      <% estoqueAbaixoMinimo.forEach(function (e, i) { %>
+        <span class="badge text-bg-danger"><%= e.rotulo %></span><% if (i < estoqueAbaixoMinimo.length - 1) { %> <% } %>
+      <% }) %>
+      <a href="/estoque" class="alert-link">ver estoque</a>.
+    </span>
+  </div>
+<% } %>
+
+<div class="mb-4">
+  <h2 class="h4 mb-3">Acesso rápido</h2>
+  <div class="row g-3">
+    <div class="col-12 col-md-6 col-xl-4">
+      <section class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h3 class="h5 card-title">Beneficiários</h3>
+          <p class="card-text text-muted">Consulte e gerencie os cadastros de pessoas atendidas.</p>
+          <div class="mt-auto d-flex flex-wrap gap-2">
+            <a href="/beneficiarios" class="btn btn-primary btn-sm">Ver beneficiários</a>
+            <a href="/beneficiarios/novo" class="btn btn-outline-primary btn-sm">Cadastrar</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+      <section class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h3 class="h5 card-title">Doadores</h3>
+          <p class="card-text text-muted">Consulte doadores e registre novos cadastros.</p>
+          <div class="mt-auto d-flex flex-wrap gap-2">
+            <a href="/doadores" class="btn btn-primary btn-sm">Ver doadores</a>
+            <a href="/doadores/novo" class="btn btn-outline-primary btn-sm">Cadastrar</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+      <section class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h3 class="h5 card-title">Doações e distribuições</h3>
+          <p class="card-text text-muted">Registre doações recebidas e acompanhe entregas aos beneficiários.</p>
+          <div class="mt-auto d-flex flex-wrap gap-2">
+            <a href="/doacoes" class="btn btn-primary btn-sm">Ver doações</a>
+            <a href="/doacoes/nova" class="btn btn-outline-primary btn-sm">Registrar doação</a>
+            <a href="/doacoes/distribuicoes" class="btn btn-outline-primary btn-sm">Ver distribuições</a>
+            <a href="/doacoes/distribuicoes/nova" class="btn btn-outline-primary btn-sm">Registrar distribuição</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+      <section class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h3 class="h5 card-title">Estoque</h3>
+          <p class="card-text text-muted">Consulte os saldos e atualize os níveis mínimos de estoque.</p>
+          <div class="mt-auto">
+            <a href="/estoque" class="btn btn-primary btn-sm">Acessar estoque</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+      <section class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h3 class="h5 card-title">Voluntários</h3>
+          <p class="card-text text-muted">Consulte voluntários e seus históricos de participação.</p>
+          <div class="mt-auto d-flex flex-wrap gap-2">
+            <a href="/voluntarios" class="btn btn-primary btn-sm">Ver voluntários</a>
+            <% if (currentUser.perfil === 'ADMINISTRADOR') { %>
+              <a href="/voluntarios/novo" class="btn btn-outline-primary btn-sm">Cadastrar</a>
+            <% } %>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+      <section class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h3 class="h5 card-title">Cursos</h3>
+          <p class="card-text text-muted">Consulte cursos, turmas e matrículas.</p>
+          <div class="mt-auto d-flex flex-wrap gap-2">
+            <a href="/cursos" class="btn btn-primary btn-sm">Ver cursos</a>
+            <% if (currentUser.perfil === 'ADMINISTRADOR') { %>
+              <a href="/cursos/novo" class="btn btn-outline-primary btn-sm">Novo curso</a>
+            <% } %>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+      <section class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h3 class="h5 card-title">Relatórios</h3>
+          <p class="card-text text-muted">Consulte os relatórios de doações, atendimentos e campanhas.</p>
+          <div class="mt-auto">
+            <a href="/relatorios" class="btn btn-primary btn-sm">Ver relatórios</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <% if (currentUser.perfil === 'ADMINISTRADOR') { %>
+      <div class="col-12 col-md-6 col-xl-4">
+        <section class="card h-100">
+          <div class="card-body d-flex flex-column">
+            <h3 class="h5 card-title">Campanhas</h3>
+            <p class="card-text text-muted">Organize campanhas, associe voluntários e registre resultados.</p>
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <a href="/campanhas" class="btn btn-primary btn-sm">Ver campanhas</a>
+              <a href="/campanhas/nova" class="btn btn-outline-primary btn-sm">Criar campanha</a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-12 col-md-6 col-xl-4">
+        <section class="card h-100">
+          <div class="card-body d-flex flex-column">
+            <h3 class="h5 card-title">Usuários</h3>
+            <p class="card-text text-muted">Gerencie os usuários, seus perfis e o acesso ao sistema.</p>
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <a href="/usuarios" class="btn btn-primary btn-sm">Ver usuários</a>
+              <a href="/usuarios/novo" class="btn btn-outline-primary btn-sm">Cadastrar usuário</a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-12 col-md-6 col-xl-4">
+        <section class="card h-100">
+          <div class="card-body d-flex flex-column">
+            <h3 class="h5 card-title">Certificados</h3>
+            <p class="card-text text-muted">Consulte e emita certificados de participação.</p>
+            <div class="mt-auto">
+              <a href="/certificados" class="btn btn-primary btn-sm">Ver certificados</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h2 class="h5 card-title">Próximas campanhas</h2>
+    <% if (!proximasCampanhas.length) { %>
+      <p class="text-muted mb-0">Nenhuma campanha planejada ou em andamento.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Campanha</th>
+              <th>Status</th>
+              <th>Período</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% proximasCampanhas.forEach(function (c) { %>
+              <tr>
+                <td><%= c.titulo %></td>
+                <td><span class="badge <%= c.status === 'ATIVA' ? 'text-bg-success' : 'text-bg-secondary' %>"><%= c.status %></span></td>
+                <td><%= c.periodo %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
